@@ -2,30 +2,32 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"log"
+	"net/http"
 	"os"
 
-	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/joho/godotenv"
 )
 
-func init() {
+func loadEnv() {
 	if err := godotenv.Load(); err != nil {
-		log.Fatal("Предупреждение: .env файл не найден")
+		log.Println("Не удалось найти .env файл")
 	}
 }
+func initDB() error {
+	pool, err := pgxpool.New(context.Background(), os.Getenv("DATABASE_URL"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer pool.Close()
 
+	return pool.Ping(context.Background())
+}
 func main() {
-	conn, err := pgx.Connect(context.Background(), os.Getenv("DATABASE_URL"))
-	if err != nil {
+	loadEnv()
+	if err := initDB(); err != nil {
 		log.Fatal(err)
 	}
-	defer conn.Close(context.Background())
-
-	err = conn.Ping(context.Background())
-	if err != nil {
-		log.Fatal(err)
-	}
-	fmt.Println("Все завершилось успешно!")
+	log.Fatal(http.ListenAndServe(":8080", nil))
 }
