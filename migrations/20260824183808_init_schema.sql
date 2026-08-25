@@ -4,7 +4,6 @@ CREATE TABLE IF NOT EXISTS events(
     title VARCHAR(128) NOT NULL,
     description VARCHAR(256),
     date_event DATE,
-    is_available BOOLEAN,
     amount INTEGER,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
